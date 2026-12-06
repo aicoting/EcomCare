@@ -1,8 +1,5 @@
 fastapi
 uvicorn
-pydantic
+pydantic>=2
 openai
 python-dotenv
-torch
-transformers
-accelerate

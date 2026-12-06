@@ -1,5 +1,6 @@
 import torch
 import logging
+import os
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
 # ===============================
@@ -17,8 +18,6 @@ logger = logging.getLogger(__name__)
 # ===============================
 # Config
 # ===============================
-MODEL_PATH = r"D:/AI_Programs/CalmGuard/hf_models/TinyLlama-1.1B-Chat-v1.0"
-
 # ===============================
 # Global cache
 # ===============================
@@ -36,8 +35,8 @@ def get_llm():
     if _tokenizer is not None and _model is not None:
         return _tokenizer, _model
 
-    logger.info("Loading local TinyLlama from disk...")
-    logger.info(f"Model path: {MODEL_PATH}")
+    model_path = os.environ["LOCAL_MODEL_PATH"].strip()
+    logger.info("Loading local model from disk: %s", model_path)
 
     try:
         use_cuda = torch.cuda.is_available()
@@ -49,7 +48,7 @@ def get_llm():
 
         # -------- tokenizer --------
         tokenizer = AutoTokenizer.from_pretrained(
-            MODEL_PATH,
+            model_path,
             local_files_only=True,
             use_fast=False   # TinyLlama 必须 False
         )
@@ -59,7 +58,7 @@ def get_llm():
 
         # -------- model --------
         model = AutoModelForCausalLM.from_pretrained(
-            MODEL_PATH,
+            model_path,
             local_files_only=True,
             torch_dtype=torch_dtype,
             low_cpu_mem_usage=True

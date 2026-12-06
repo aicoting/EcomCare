@@ -22,136 +22,79 @@
   <a href="https://wakatime.com/@zhangting-hit"><img src="https://wakatime.com/badge/user/42d0678c-368b-448b-9a77-5d21c5b55352.svg" /></a>
 </p>
 
-**EcomCare** 是一款面向企业级的 AI 对话系统，专为电商客户服务设计。它擅长处理高摩擦场景，如售后退换货、物流延误投诉及职业打假风险。与通用聊天机器人不同，EcomCare 采用多阶段流水线，对用户意图、情绪和风险进行评估，然后生成合规、热情且策略性强的回应。
+**EcomCare** 是一个电商 AI 客服实战项目，覆盖退换货、物流延迟和投诉场景。系统通过意图识别、情绪风险评估、策略路由和回复生成四个阶段处理对话，并在分析面板展示每个阶段的结果。
 
 <div align="center">
 
-![CalmGuard Web 界面](./imgs/EcomCare%20web界面.png)
+![EcomCare Web 界面](./imgs/EcomCare%20web界面.png)
 
 </div>
 
-## 核心特性
+## 技术栈
 
-- **多阶段流水线**：意图识别 -> 情绪/风险分析 -> 策略路由 -> 回复生成。
-- **电商领域专精**：内置 7 天无理由退换货、物流查询、安抚补偿等电商专属策略。
-- **风险合规**：识别职业打假、平台投诉风险，自动路由至人工升级策略。
-- **结构化输出**：所有中间推理步骤（意图、风险标签）均以 JSON 格式输出，便于监控。
-- **灵活部署**：支持 OpenAI、HuggingFace、阿里云 DashScope 以及本地模型 (Dolly/Qwen)。
+- 前端：React 18、TypeScript、Vite、Ant Design。
+- 后端：FastAPI、Pydantic。
+- 模型：默认规则演示，也可配置本地 Transformers 模型、OpenAI 或阿里云 DashScope。
+- 提示词：`prompts/` 中保存了意图、情绪、策略、角色和回复模板。
 
----
+## 本地启动
 
-## 🛠 技术栈
+需要 Python 3.10+ 和 Node.js 18+。默认规则演示无需 API Key 或下载模型。
 
-* **前端**：React 18 (TypeScript)、Vite、Ant Design  
-* **后端**：Python 3.9+、FastAPI、Pydantic  
-* **AI 核心**：OpenAI GPT-3.5/4（兼容任何 OpenAI API）、Prompt 工程  
-* **架构模式**：模块化流水线
+在第一个 PowerShell 终端，从项目根目录启动 API。先运行 `python --version` 确认 Python 可用。若命令无法识别，可试用 `py -3 --version`。如果它能显示 Python 版本，将下面创建虚拟环境那一行的 `python` 换成 `py -3`。如果两条命令均失败，请先安装 Python 并重新打开 PowerShell。
 
----
-
-## 🛠️ 模型支持配置
-
-EcomCare 支持多种大模型调用方式，可按需选择：
-
-1. **本地部署**  
-   - 使用 vLLM / Ollama / Xinference 等框架，私有化运行开源模型（如 Qwen、ChatGLM、Baichuan）  
-   - 零外泄风险  
-
-2. **OpenAI**  
-   - 直接调用官方 GPT-3.5 / GPT-4 接口  
-   - 无需额外适配  
-
-3. **阿里云（通义千问）**  
-   - 通过 DashScope API 调用通义千问系列模型  
-   - 国内网络友好、按量计费  
-
-> 只需在 `backend/.env` 中配置对应 `BASE_URL`、`API_KEY` 及 `MODEL_ID`，系统会自动切换后端渠道。
-
----
-
-## 📂 项目结构
-
-```bash
-EcomCare/
-├── backend/            # Python FastAPI 后端
-│   ├── app/            # 应用代码
-│   │   ├── main.py        # API Entry Point
-│   │   ├── services.py    # LLM Pipeline Logic
-│   │   ├── models.py      # Data Models (Pydantic)
-│   │   └── prompts.py     # Prompt Loader
-│   └── requirements.txt   # Python Dependencies
-├── frontend/              # React Frontend
-│   ├── src/
-│   │   ├── App.tsx        # Main Chat Interface
-│   │   └── ...
-│   └── package.json
-├── prompts/               # System Prompts (Markdown)
-│   ├── system_role.md
-│   ├── intent_detection.md
-│   ├── emotion_risk.md
-│   └── ...
-└── README.md
-```
-
-
-## ⚡ 快速启动
-
-### 前置条件
-* Node.js & npm  
-* Python 3.8+  
-* OpenAI API Key（演示模式可选）
-
-### 1. 后端配置
-
-```bash
+```powershell
 cd backend
-# 创建虚拟环境（可选）
-python -m venv venv
-# Windows: venv\Scripts\activate
-# Mac/Linux: source venv/bin/activate
-
-# 安装依赖
-pip install -r requirements.txt
-
-# 配置 API（可选）
-# 复制 .env.example 为 .env，填入 HF_TOKEN 以使用 Hugging Face 推理 API
-# 或设置 OPENAI_API_KEY 使用 OpenAI。若均未设置，则运行 MOCK 演示模式。
-
-# 启动服务
-uvicorn app.main:app --reload
+python -m venv .venv
+& './.venv/Scripts/python.exe' -m pip install -r requirements.txt
+& './.venv/Scripts/python.exe' -m uvicorn app.main:app --reload
 ```
 
-### 2. 前端配置
+在第二个终端从项目根目录启动网页：
 
-```bash
+```powershell
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Web UI 将启动在 `http://localhost:5173`.
+打开 http://localhost:5173。开发服务器会将 `/api` 请求转发到本机 8000 端口。
 
-## 🧠 Prompt 工程策略
-本项目采用 Chain-of-Thought 与 流水线 方法。不是单一的“万能 Prompt”，而是拆分任务：
+## 体验客服工作台
 
-1. **输入** -> **意图分类器（JSON）**
-2. **输入** -> **情绪/风险评分（JSON）**
-3. **意图 + 情绪** -> **策略路由器（JSON）**
-4. **策略 + 输入** -> **回应生成器（文本）**
+1. 左侧选中「远山保温杯」，问「容量是多少，保温多久？」。也可以直接说出商品名称，查询规格、库存、颜色和价格。
+2. 选择订单 `1002` 或 `1003`，点击「查物流」。前者有预计送达日，后者已延迟并给出催办入口。问「完整物流轨迹」可以查看全部模拟节点。
+3. 分别选择 `1001`、`1004`、`1005` 和 `1006`，点击「查售后资格」，对比可退、拆封限制、未发货可取消和逾期四种结论。签收日期、退换截止日和运费按模拟政策计算。演示日期固定，`1008` 用于验证第七天仍可提交申请。
+4. 未选择订单时也可以先问「我想退货」，再输入 `1001`。右侧显示命中的记录和政策条款，点击历史回复可回看四阶段分析。顶栏的「店铺政策」可浏览全部条款。
 
-这样相比单次生成，可获得更高的控制力、可审计性和合规性。
+模拟事实来自 `backend/app/demo_data.py`。客服可以判断资格并指引办理入口。退款、取消和人工工单不会写入订单数据。
 
-## 🔧 故障排查
+## 可选模型配置
 
-### LLM Error: Not Found
-若出现 `LLM Error (Intent/Emotion/Strategy/Response): Not Found`，通常是 Hugging Face API 配置有误。请确保：
-1. **base URL** 为 `https://router.huggingface.co/v1`（不要包含模型路径）
-2. **模型 ID** 为官方支持的格式，如 `Qwen/Qwen2.5-7B-Instruct`
-3. **HF_TOKEN** 在 `backend/.env` 中正确配置，且具有 "Inference Providers" 权限
+在 `backend/` 中将 `.env.example` 复制为 `.env`，选择一组配置并重启后端。已有环境变量优先于该文件。
 
-### Mock 模式
-若未设置 `HF_TOKEN` 或 `OPENAI_API_KEY`，系统自动切换为 Mock 模式，使用规则引擎模拟 AI 响应，便于本地演示。
+| 模式 | 配置 |
+| --- | --- |
+| `mock` | 默认模式，无需额外配置。 |
+| `local` | 通过 `requirements-local.txt` 安装本地推理依赖，再将 `LOCAL_MODEL_PATH` 指向已下载的 Transformers 模型目录，例如 TinyLlama。 |
+| `openai` | 设置 `OPENAI_API_KEY`，可用 `OPENAI_MODEL_ID` 指定账号可用的模型。 |
+| `aliyun` | 设置 `DASHSCOPE_API_KEY`，可用 `ALI_MODEL_ID` 指定模型。 |
+| `compatible` | 设置 `LLM_BASE_URL` 和 `LLM_MODEL_ID`。远程服务需要密钥时填写 `LLM_API_KEY`。适用于 Ollama、vLLM 等 OpenAI 兼容服务。 |
 
-## ⚠️ 免责声明
+例如，已有 Ollama 服务且已拉取 `qwen2.5:7b` 时，在 `backend/.env` 设置：
 
-本项目仅用于教育和作品展示目的。虽然设计中考虑了合规性，但真实银行系统需要严格的法律审核和本地部署。
+```dotenv
+LLM_PROVIDER=compatible
+LLM_BASE_URL=http://127.0.0.1:11434/v1
+LLM_MODEL_ID=qwen2.5:7b
+```
+
+重启后端后，点击顶栏「测试模型」发起一次真实推理请求。商品问答会将商品档案交给模型生成自然语言回复；订单进度与售后资格从模拟数据和政策计算。模型调用或解析失败时，对应阶段走规则兜底，右侧面板会标记来源。
+
+## 项目结构
+
+- `backend/app/main.py` 提供对话、演示数据、模型状态和连接测试 API。
+- `backend/app/demo_data.py` 定义商品、订单、物流轨迹和政策，`backend/app/store_service.py` 实现业务查询与售后判断。
+- `backend/app/services.py` 编排四阶段流水线、模型调用和规则兜底。
+- `frontend/src/App.tsx` 实现数据选择、对话和分析工作台。
+- `prompts/` 存放模型提示词。
