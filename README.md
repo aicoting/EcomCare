@@ -24,6 +24,8 @@
 
 **EcomCare** 是一个电商 AI 客服实战项目，覆盖退换货、物流延迟和投诉场景。系统通过意图识别、情绪风险评估、策略路由和回复生成四个阶段处理对话，并在分析面板展示每个阶段的结果。
 
+下图展示客服工作台的操作界面。左侧选择商品或订单，中间查看对话，右侧查看本轮的回复依据、阶段输出和模型调用耗时。
+
 <div align="center">
 
 ![EcomCare Web 界面](./imgs/EcomCare%20web界面.png)
@@ -32,44 +34,21 @@
 
 ## 项目架构
 
-```mermaid
-flowchart TB
-    User["用户"] --> Web["React 客服工作台<br/>商品与订单 · 聊天 · 分析"]
-    Web <-->|"JSON 请求与响应"| API["FastAPI · main.py"]
-    API -->|"POST /api/chat"| Pipeline["对话编排 · services.py"]
-    API -->|"GET /api/demo-store"| Demo["模拟数据 · demo_data.py<br/>商品和订单<br/>物流轨迹和政策"]
-    Pipeline -->|"查找记录、判断售后资格"| Rules["业务规则 · store_service.py"]
-    Rules --> Demo
-    Pipeline -->|"读取阶段提示词"| Prompts["prompts/"]
-    Pipeline -->|"按配置调用"| Model["模型适配<br/>本地推理或远程 API"]
-```
+React 工作台负责选择商品和订单、发送消息，以及展示答复和分析。FastAPI 提供对话与模拟数据接口。对话编排层从业务规则模块取得商品、订单和政策依据，再根据阶段与模型配置决定是否调用模型。
+
+![EcomCare 项目架构图：客服工作台、FastAPI、对话编排、模拟数据、业务规则与模型的关系](./imgs/ecomcare-architecture.png)
 
 ## 技术栈
 
-```mermaid
-flowchart TB
-    Stack["EcomCare"] --> Frontend["前端<br/>React 18 · TypeScript · Vite<br/>Ant Design · Lucide · Axios"]
-    Stack --> Backend["后端<br/>Python · FastAPI · Uvicorn<br/>Pydantic · python-dotenv"]
-    Stack --> Inference["推理<br/>规则演示（默认）<br/>本地：PyTorch · Transformers<br/>远程：OpenAI Python SDK"]
-```
+前端用 React 和 TypeScript 实现交互，Vite 负责开发与构建，Axios 发送请求。后端用 FastAPI 提供接口，Pydantic 校验数据，python-dotenv 读取模型配置。默认可直接使用规则演示，也可切换到本地 Transformers 推理或通过 OpenAI Python SDK 调用远程模型。
+
+![EcomCare 技术栈图：前端、后端和推理所用的技术](./imgs/ecomcare-tech-stack.png)
 
 ## 核心对话流程
 
-```mermaid
-flowchart TB
-    Input["输入消息与历史<br/>解析商品和订单上下文"] --> Intent["1. 意图识别<br/>识别商品、物流、售后等场景"]
-    Intent --> Risk["2. 情绪与风险<br/>评估情绪等级和风险"]
-    Risk --> Strategy["3. 策略路由<br/>结合意图与风险选择策略"]
-    Strategy --> Facts["查询模拟数据<br/>整理业务依据和答复"]
-    Facts --> Decide{"4. 回复生成<br/>有商品档案且启用模型？"}
-    Decide -->|"是"| Generate["模型根据商品档案组织回答"]
-    Decide -->|"否"| Rules["使用业务规则答复"]
-    Generate -->|"调用失败或空回复"| Rules
-    Generate -->|"生成成功"| Output["返回回复、依据和阶段记录"]
-    Rules --> Output
-```
+每轮对话先结合消息、历史和已选商品或订单，依次进行意图识别、情绪风险评估、策略路由和回复生成。订单进度、退换资格和店铺政策按模拟数据计算。有商品档案且启用模型时，模型可以基于档案组织回答。模型调用失败或返回空答复时，系统使用业务答复，并在分析面板显示各阶段的来源和耗时。
 
-订单进度、退换资格和店铺政策按模拟数据计算。缺少订单号时，客服会追问，下一轮可直接补填。明确的业务意图由规则识别，其他情况可交给模型判断。意图、风险和策略阶段的模型调用或解析失败时，对应阶段也会走规则兜底，右侧分析面板会显示输出来源和耗时。
+![EcomCare 核心对话流程图：四个处理阶段，以及业务答复和模型答复两个分支](./imgs/ecomcare-chat-flow.png)
 
 ## 本地启动
 
