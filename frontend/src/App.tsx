@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, Modal } from 'antd';
 import axios from 'axios';
 import {
-  ArrowDownRight, ArrowRight, AudioLines, Backpack, BookOpen, Box, CircleHelp, ClipboardList,
-  Coffee, Headphones, Keyboard, LampDesk, Layers3, MessageSquareText, PackageCheck, Plus,
-  Send, ShoppingBag, Truck, X, Zap,
+  ArrowRight, AudioLines, Backpack, BookOpen, Box, ClipboardList, Coffee, Headphones,
+  Keyboard, LampDesk, MessageSquareText, PackageCheck, Plus, Send, ShoppingBag, Truck, X,
 } from 'lucide-react';
 
 interface Product {
@@ -45,7 +44,7 @@ const productIcons: Record<string, typeof Box> = {
   P101: Backpack, P102: Coffee, P103: LampDesk, P104: Headphones, P105: Keyboard, P106: Box,
 };
 const orderStyles: Record<string, string> = {
-  已签收: 'green', 运输中: 'blue', 物流延迟: 'orange', 待发货: 'violet', 已取消: 'mute',
+  已签收: 'positive', 运输中: 'in-progress', 物流延迟: 'warning', 待发货: 'pending', 已取消: 'neutral',
 };
 
 function App() {
@@ -168,7 +167,7 @@ function App() {
     <div className="app">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark"><MessageSquareText size={21} /></span>
+          <span className="brand-mark"><ShoppingBag size={20} aria-hidden="true" /></span>
           <span className="brand-name">EcomCare</span>
           <span className="brand-divider" />
           <span className="brand-label">电商客服工作台</span>
@@ -179,7 +178,7 @@ function App() {
           </button>
           {hasConfiguredModel && (
             <button className="button plain" onClick={checkConnection} disabled={checkingModel}>
-              <Zap size={15} /> {checkingModel ? '连接测试中' : '测试模型'}
+              {checkingModel ? '连接测试中' : '测试模型'}
             </button>
           )}
           <span className={`model-pill ${status?.fallback ? 'fallback' : ''}`} title={status?.model_id ?? undefined}>
@@ -196,8 +195,7 @@ function App() {
       <main className="workspace">
         <aside className="panel data-panel" aria-label="模拟商品和订单">
           <div className="panel-head">
-            <span className="section-icon"><Layers3 size={17} /></span>
-            <div><h2>模拟业务数据</h2><p>{store ? `演示日期 ${store.as_of}` : '商品与订单'}</p></div>
+            <div><h2>商品与订单</h2><p>{store ? `演示数据 · ${store.as_of}` : '演示数据'}</p></div>
           </div>
           <div className="segments" role="group" aria-label="数据类别">
             <button type="button" className={tab === 'product' ? 'active' : ''} aria-pressed={tab === 'product'}
@@ -215,7 +213,7 @@ function App() {
               return (
                 <button type="button" key={product.id} className={`record ${active ? 'selected' : ''}`}
                   aria-pressed={active} onClick={() => select('product', product.id)} disabled={loading}>
-                  <span className={`record-icon color-${product.id}`}><Icon size={19} /></span>
+                  <span className="record-icon"><Icon size={19} /></span>
                   <span className="record-content">
                     <strong>{product.name}</strong>
                     <span>{product.category} · ¥{product.price}{product.stock === 0 && ' · 缺货'}</span>
@@ -234,7 +232,7 @@ function App() {
                     <strong>#{order.id}</strong>
                     <span>{product?.name} · {order.color}</span>
                   </span>
-                  <span className={`badge ${orderStyles[order.status] ?? 'mute'}`}>{order.status}</span>
+                  <span className={`badge ${orderStyles[order.status] ?? 'neutral'}`}>{order.status}</span>
                 </button>
               );
             })}
@@ -243,7 +241,6 @@ function App() {
 
         <section className="panel chat-panel" aria-label="客服对话">
           <div className="panel-head chat-head">
-            <span className="section-icon chat-icon"><MessageSquareText size={19} /></span>
             <div><h1>客服对话</h1><p>商品咨询、物流查询与售后</p></div>
             <button className="button outline new-chat" disabled={loading} onClick={() => {
               setMessages([]); setDebug(null); setSelection(null); setDraft(''); setError('');
@@ -263,13 +260,12 @@ function App() {
           <div className="conversation" role="log" aria-label="聊天记录" aria-live="polite">
             {!messages.length && (
               <div className="welcome">
-                <div className="welcome-mark"><MessageSquareText size={28} strokeWidth={1.8} /></div>
                 <h2>{title ? `关于${selectedOrder ? ' ' : ''}${title}，想了解什么？` : '您好，有什么可以帮您？'}</h2>
-                <p>{title ? '从下方选择一个问题，或在输入框直接提问。' : '选择商品或订单后直接提问，也可以试试下方的示例。'}</p>
+                <p>{title ? '选择常见问题，或直接输入想问的内容。' : '先选一件商品或一笔订单，也可以直接试试下面的问题。'}</p>
                 <div className="welcome-actions">
                   {quickActions.map(({ label, question, icon: Icon }) => (
                     <button className="button example" key={label} disabled={loading} onClick={() => void send(question)}>
-                      <Icon size={17} /><span>{label}</span><ArrowDownRight size={15} className="example-arrow" />
+                      <Icon size={17} /><span>{label}</span><ArrowRight size={15} className="example-arrow" />
                     </button>
                   ))}
                 </div>
@@ -279,7 +275,7 @@ function App() {
               <div key={index} className={`message ${message.role}`}>
                 {message.role === 'assistant' && <span className="avatar"><MessageSquareText size={16} /></span>}
                 <div className="message-body">
-                  <div className="message-byline">{message.role === 'assistant' ? 'EcomCare 助手' : '你'}</div>
+                  <div className="message-byline">{message.role === 'assistant' ? 'EcomCare 客服' : '你'}</div>
                   <div className="bubble">{message.content}</div>
                   {message.debug && (
                     <button className={`message-inspect ${debug === message.debug ? 'current' : ''}`}
@@ -320,24 +316,23 @@ function App() {
 
         <aside className="panel inspector" aria-label="回复依据与对话分析">
           <div className="panel-head">
-            <span className="section-icon"><AudioLines size={17} /></span>
             <div><h2>对话分析</h2><p>回复依据与处理过程</p></div>
           </div>
           <div className="inspect-content">
             {!debug ? (
               <div className="inspect-empty">
-                <CircleHelp size={25} strokeWidth={1.6} /><strong>等待第一条回复</strong>
-                <span>回复后可查看引用的商品、订单或政策，以及各阶段的输出。</span>
+                <strong>等待第一条回复</strong>
+                <p>在这里查看引用的记录、政策和阶段输出。</p>
               </div>
             ) : (
               <>
                 <div className="analysis-meta">
-                  <span className="badge blue">{debug.intent_analysis.intent}</span>
-                  <span className="badge violet">{debug.strategy_decision.strategy}</span>
-                  {!!debug.emotion_analysis.risk_score && <span className="badge orange">
+                  <span className="badge in-progress">{debug.intent_analysis.intent}</span>
+                  <span className="badge neutral">{debug.strategy_decision.strategy}</span>
+                  {!!debug.emotion_analysis.risk_score && <span className="badge warning">
                     风险 {debug.emotion_analysis.risk_score}
                   </span>}
-                  {debug.emotion_analysis.risk_tags.map(tag => <span className="badge orange" key={tag}>{tag}</span>)}
+                  {debug.emotion_analysis.risk_tags.map(tag => <span className="badge warning" key={tag}>{tag}</span>)}
                 </div>
                 {!!debug.evidence.length && <div className="evidence">
                   <h3>回复依据</h3>
