@@ -30,12 +30,46 @@
 
 </div>
 
+## 项目架构
+
+```mermaid
+flowchart TB
+    User["用户"] --> Web["React 客服工作台<br/>商品与订单 · 聊天 · 分析"]
+    Web <-->|"JSON 请求与响应"| API["FastAPI · main.py"]
+    API -->|"POST /api/chat"| Pipeline["对话编排 · services.py"]
+    API -->|"GET /api/demo-store"| Demo["模拟数据 · demo_data.py<br/>商品和订单<br/>物流轨迹和政策"]
+    Pipeline -->|"查找记录、判断售后资格"| Rules["业务规则 · store_service.py"]
+    Rules --> Demo
+    Pipeline -->|"读取阶段提示词"| Prompts["prompts/"]
+    Pipeline -->|"按配置调用"| Model["模型适配<br/>本地推理或远程 API"]
+```
+
 ## 技术栈
 
-- 前端：React 18、TypeScript、Vite、Ant Design。
-- 后端：FastAPI、Pydantic。
-- 模型：默认规则演示，也可配置本地 Transformers 模型、OpenAI 或阿里云 DashScope。
-- 提示词：`prompts/` 中保存了意图、情绪、策略、角色和回复模板。
+```mermaid
+flowchart TB
+    Stack["EcomCare"] --> Frontend["前端<br/>React 18 · TypeScript · Vite<br/>Ant Design · Lucide · Axios"]
+    Stack --> Backend["后端<br/>Python · FastAPI · Uvicorn<br/>Pydantic · python-dotenv"]
+    Stack --> Inference["推理<br/>规则演示（默认）<br/>本地：PyTorch · Transformers<br/>远程：OpenAI Python SDK"]
+```
+
+## 核心对话流程
+
+```mermaid
+flowchart TB
+    Input["输入消息与历史<br/>解析商品和订单上下文"] --> Intent["1. 意图识别<br/>识别商品、物流、售后等场景"]
+    Intent --> Risk["2. 情绪与风险<br/>评估情绪等级和风险"]
+    Risk --> Strategy["3. 策略路由<br/>结合意图与风险选择策略"]
+    Strategy --> Facts["查询模拟数据<br/>整理业务依据和答复"]
+    Facts --> Decide{"4. 回复生成<br/>有商品档案且启用模型？"}
+    Decide -->|"是"| Generate["模型根据商品档案组织回答"]
+    Decide -->|"否"| Rules["使用业务规则答复"]
+    Generate -->|"调用失败或空回复"| Rules
+    Generate -->|"生成成功"| Output["返回回复、依据和阶段记录"]
+    Rules --> Output
+```
+
+订单进度、退换资格和店铺政策按模拟数据计算。缺少订单号时，客服会追问，下一轮可直接补填。明确的业务意图由规则识别，其他情况可交给模型判断。意图、风险和策略阶段的模型调用或解析失败时，对应阶段也会走规则兜底，右侧分析面板会显示输出来源和耗时。
 
 ## 本地启动
 
