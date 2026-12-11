@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="./imgs/EcomCare-logo.png" alt="EcomCare Logo" width="640" />
+</p>
+
+<p align="center">
   <h2 align="center">🎯 EcomCare</h2>
   <p align="center">
     面向具体场景的AI落地实战项目！
