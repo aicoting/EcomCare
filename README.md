@@ -4,7 +4,7 @@
     面向具体场景的AI落地实战项目！
     <br/>
     <br/>
-    <a href="https://aicoting.cn/"><strong>» 查看项目手册 »</strong></a>
+    <a href="https://aicoting.cn/planet/%E4%BA%8C%E3%80%81%E9%A1%B9%E7%9B%AE%E4%BB%8B%E7%BB%8D/2.2%20EcomCare%E5%AE%9E%E6%88%98%E9%A1%B9%E7%9B%AE"><strong>» 查看项目手册 »</strong></a>
     <br/>
   </p>
 </p>
