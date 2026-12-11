@@ -1,8 +1,4 @@
 <p align="center">
-  <img src="./imgs/EcomCare-logo.png" alt="EcomCare Logo" width="640" />
-</p>
-
-<p align="center">
   <h2 align="center">🎯 EcomCare</h2>
   <p align="center">
     面向具体场景的AI落地实战项目！
@@ -27,6 +23,10 @@
 </p>
 
 **EcomCare** 是一个电商 AI 客服实战项目，覆盖退换货、物流延迟和投诉场景。系统通过意图识别、情绪风险评估、策略路由和回复生成四个阶段处理对话，并在分析面板展示每个阶段的结果。
+
+<p align="center">
+  <img src="./imgs/EcomCare-logo.png" alt="EcomCare Logo" width="640" />
+</p>
 
 下图展示客服工作台的操作界面。左侧选择商品或订单，中间查看对话，右侧查看本轮的回复依据、阶段输出和模型调用耗时。
 
